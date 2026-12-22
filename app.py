@@ -46,7 +46,7 @@ def make_hour_label(timestamp) -> str:
 
 
 def _read_uploaded_csv(uploaded_file) -> pd.DataFrame:
-    """Lee un CSV subido tolerando separadores y decimales comunes en Espa€a."""
+    """Lee un CSV subido tolerando separadores y decimales comunes en España."""
     raw = uploaded_file.getvalue()
     for sep in (";", ",", "\t"):
         try:
@@ -58,7 +58,7 @@ def _read_uploaded_csv(uploaded_file) -> pd.DataFrame:
             continue
         if not df.empty:
             return df
-    # €ltimo intento: autodetecci€n de pandas.
+    # Último intento: autodetección de pandas.
     uploaded_file.seek(0)
     return pd.read_csv(uploaded_file, sep=None, engine="python", encoding="utf-8-sig")
 
@@ -73,7 +73,7 @@ def load_consumption_from_csv(uploaded_file, expected_hours: list[str]) -> list[
     """
     df = _read_uploaded_csv(uploaded_file)
     if df.empty:
-        raise ValueError("El CSV est€ vac€o.")
+        raise ValueError("El CSV está vacío.")
 
     normalized = {str(col).strip().lower(): col for col in df.columns}
 
@@ -100,7 +100,7 @@ def load_consumption_from_csv(uploaded_file, expected_hours: list[str]) -> list[
         None,
     )
 
-    # Si no se identifica columna de consumo, usar la primera num€rica o la €nica columna.
+    # Si no se identifica columna de consumo, usar la primera numérica o la única columna.
     if consumption_col is None:
         numeric_cols = [col for col in df.columns if pd.to_numeric(df[col], errors="coerce").notna().any()]
         if len(numeric_cols) == 1:
@@ -111,7 +111,7 @@ def load_consumption_from_csv(uploaded_file, expected_hours: list[str]) -> list[
             consumption_col = [col for col in df.columns if col != hour_col][0]
         else:
             raise ValueError(
-                "No se encontr€ la columna de consumo. Usa una columna llamada 'Consumo (kWh)' o una sola columna con valores."
+                "No se encontró la columna de consumo. Usa una columna llamada 'Consumo (kWh)' o una sola columna con valores."
             )
 
     series = pd.to_numeric(
@@ -150,7 +150,7 @@ def load_consumption_from_csv(uploaded_file, expected_hours: list[str]) -> list[
                 result.append(0.0)
                 missing.append(hour_key)
         if len(missing) == len(expected_hours):
-            # No coincidieron horas; caer al modo posicional si los tama€os encajan.
+            # No coincidieron horas; caer al modo posicional si los tamaños encajan.
             pass
         else:
             return result
@@ -246,7 +246,7 @@ with st.expander("Ver tabla de precios"):
 
 st.subheader("Carga tu consumo desde CSV (opcional)")
 st.write(
-    "Sube un CSV con tu consumo horario y se usar€ para calcular el coste con los precios consultados. "
+    "Sube un CSV con tu consumo horario y se usará para calcular el coste con los precios consultados. "
     "Formatos válidos: una columna con 24/25 valores de kWh, o columnas de hora y consumo (por ejemplo `Hora;Consumo (kWh)`)."
 )
 
@@ -255,7 +255,7 @@ csv_consumption: list[float] | None = None
 if uploaded is not None:
     try:
         csv_consumption = load_consumption_from_csv(uploaded, price_frame["Hora"].tolist())
-        st.success(f"CSV cargado: {uploaded.name}. Se han le€do {len(csv_consumption)} valores de consumo.")
+        st.success(f"CSV cargado: {uploaded.name}. Se han leído {len(csv_consumption)} valores de consumo.")
     except Exception as exc:
         st.error(f"No se pudo leer el CSV: {exc}")
 
